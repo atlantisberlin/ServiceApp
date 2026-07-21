@@ -509,3 +509,81 @@ export async function searchProducts(query: string): Promise<{ productId: string
     imageUrl: r.products_image ? IMAGE_BASE + r.products_image : undefined,
   }))
 }
+
+export type ServiceArticle = { sku: string; name: string; price: number }
+
+/**
+ * Werkstatt-/Neoprenwerkstatt-Preiskatalog (Dichtigkeitsprüfung, Manschetten-
+ * wechsel, Finimeterrevision, etc.) lebt als normale Produkte im Xanario-Shop-
+ * Dataset (SKU-Präfix z.B. "INT-079", einzelne Positionen wie "INT-REVFIN").
+ * Preisänderungen im Shop übernehmen sich dadurch automatisch, ohne Code-
+ * Änderung hier. `products_price`-Spaltenname folgt osCommerce-Konvention,
+ * noch gegen das echte Schema zu verifizieren.
+ */
+export async function getServiceArticlesBySkuPrefix(prefix: string): Promise<ServiceArticle[]> {
+  const bq = getClient()
+  if (!bq) return []
+
+  const [rows] = await bq.query({
+    query: `
+      SELECT
+        p.sku,
+        p.products_model,
+        p.products_price,
+        pd.products_name
+      FROM ${xTable(T_XANARIO_PRODUCTS)} p
+      JOIN (
+        SELECT products_id, ANY_VALUE(products_name) AS products_name
+        FROM ${xTable(T_XANARIO_PRODUCTS_DESC)}
+        GROUP BY products_id
+      ) pd ON p.products_id = pd.products_id
+      WHERE p.sku LIKE @prefix OR p.products_model LIKE @prefix
+      ORDER BY p.sku
+    `,
+    params: { prefix: `${prefix}%` },
+  })
+
+  return (rows as { sku?: string; products_model?: string; products_price?: string | number; products_name: string }[]).map(r => ({
+    sku: r.sku ?? r.products_model ?? '',
+    name: r.products_name ?? '—',
+    price: Number(r.products_price ?? 0),
+  }))
+}
+
+/**
+ * Für Einzelpositionen mit eigenem, nicht-präfix-gebundenem SKU (z.B.
+ * "INT-REVFIN" für Finimeterrevision) — gleiche Datenquelle, exakter statt
+ * Präfix-Abgleich, da diese SKUs keinem gemeinsamen Namensschema folgen.
+ */
+export async function getServiceArticlesBySkus(skus: string[]): Promise<ServiceArticle[]> {
+  const bq = getClient()
+  if (!bq || skus.length === 0) return []
+
+  const placeholders = skus.map((_, i) => `@sku${i}`).join(',')
+  const params: Record<string, string> = {}
+  skus.forEach((sku, i) => { params[`sku${i}`] = sku })
+
+  const [rows] = await bq.query({
+    query: `
+      SELECT
+        p.sku,
+        p.products_model,
+        p.products_price,
+        pd.products_name
+      FROM ${xTable(T_XANARIO_PRODUCTS)} p
+      JOIN (
+        SELECT products_id, ANY_VALUE(products_name) AS products_name
+        FROM ${xTable(T_XANARIO_PRODUCTS_DESC)}
+        GROUP BY products_id
+      ) pd ON p.products_id = pd.products_id
+      WHERE p.sku IN (${placeholders}) OR p.products_model IN (${placeholders})
+    `,
+    params,
+  })
+
+  return (rows as { sku?: string; products_model?: string; products_price?: string | number; products_name: string }[]).map(r => ({
+    sku: r.sku ?? r.products_model ?? '',
+    name: r.products_name ?? '—',
+    price: Number(r.products_price ?? 0),
+  }))
+}
