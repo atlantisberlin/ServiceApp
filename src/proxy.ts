@@ -91,8 +91,12 @@ export async function proxy(request: NextRequest) {
     requestHeaders.set('x-nonce', nonce)
     // Von verifyDeviceToken aufgelöste Filiale — nachgelagerte Server-
     // Komponenten/Routen lesen sie per headers()/request.headers statt das
-    // Geräte-JWT selbst nochmal zu verifizieren.
-    if (branch) requestHeaders.set('x-branch', branch)
+    // Geräte-JWT selbst nochmal zu verifizieren. encodeURIComponent, weil
+    // Next.js beim Weiterreichen von in der Middleware gesetzten Request-
+    // Headern Nicht-ASCII-Zeichen (z.B. "ß") sonst als rohe UTF-8-Bytes
+    // durchreicht, was auf der Leseseite als Mojibake ankommt — die
+    // Gegenseite (page.tsx) dekodiert entsprechend wieder zurück.
+    if (branch) requestHeaders.set('x-branch', encodeURIComponent(branch))
     const response = NextResponse.next({ request: { headers: requestHeaders } })
     response.headers.set('Content-Security-Policy', csp)
     return response
