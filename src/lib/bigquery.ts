@@ -91,7 +91,8 @@ function getClient(): BigQuery | null {
       _bq = new BigQuery({ projectId: PROJECT, location: 'europe-west3' })
     }
     return _bq
-  } catch {
+  } catch (e) {
+    console.error('[bigquery] Client-Erstellung fehlgeschlagen (GCP_SERVICE_ACCOUNT_JSON prüfen):', e)
     return null
   }
 }
