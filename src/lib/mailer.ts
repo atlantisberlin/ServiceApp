@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer'
+import type SMTPTransport from 'nodemailer/lib/smtp-transport'
 import { escapeHtmlContent } from './asana-format'
 
 let _transporter: nodemailer.Transporter | null = null
@@ -25,12 +26,18 @@ function getTransporter(): nodemailer.Transporter | null {
     return null
   }
 
-  _transporter = nodemailer.createTransport({
+  // Explizit als SMTPTransport.Options typisieren — ohne die Annotation kann
+  // TS die passende createTransport-Überladung nicht auflösen (Vercel-Build
+  // brach hier mit "No overload matches this call" ab).
+  const options: SMTPTransport.Options = {
     host,
     port: Number(port),
     secure: Number(port) === 465,
-    auth: { user, password },
-  })
+    // nodemailer erwartet "pass", nicht "password" — Tippfehler hätte den
+    // Versand sonst mit einem Auth-Fehler zur Laufzeit scheitern lassen.
+    auth: { user, pass: password },
+  }
+  _transporter = nodemailer.createTransport(options)
   return _transporter
 }
 
