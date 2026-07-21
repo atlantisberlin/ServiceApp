@@ -3,7 +3,7 @@
 import type { Order } from '@/lib/types'
 import { SearchSpinner } from '@/components/icons'
 
-interface Step1KundeProps {
+interface KundeSearchStepProps {
   searchQuery: string
   onSearchChange: (query: string) => void
   searchResults: Order[]
@@ -15,7 +15,7 @@ interface Step1KundeProps {
   onReset: () => void
 }
 
-export function Step1Kunde({
+export function KundeSearchStep({
   searchQuery,
   onSearchChange,
   searchResults,
@@ -25,7 +25,7 @@ export function Step1Kunde({
   onSelectOrder,
   onStartManual,
   onReset,
-}: Step1KundeProps) {
+}: KundeSearchStepProps) {
   if (selectedOrder) {
     return (
       <div>

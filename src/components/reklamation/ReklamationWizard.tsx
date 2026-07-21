@@ -10,7 +10,7 @@ import { uploadPhotosToTask, type UploadablePhoto } from '@/lib/photo-upload'
 import type { Order, ReklamationCapture } from '@/lib/types'
 import UserSelectionScreen from '@/components/UserSelectionScreen'
 import { ButtonSpinner, AsanaIcon } from '@/components/icons'
-import { Step1Kunde } from './Step1Kunde'
+import { KundeSearchStep } from '@/components/KundeSearchStep'
 import { Step2Angaben } from './Step2Angaben'
 import { Step3FehlerFotos } from './Step3FehlerFotos'
 import { Step4Summary } from './Step4Summary'
@@ -336,7 +336,7 @@ export default function ReklamationWizard({ branch }: { branch?: string }) {
 
       <div className="page-content" style={{ flex: 1, paddingBottom: 100 }}>
         {step === 1 && (
-          <Step1Kunde
+          <KundeSearchStep
             searchQuery={searchQuery}
             onSearchChange={handleSearchChange}
             searchResults={searchResults}

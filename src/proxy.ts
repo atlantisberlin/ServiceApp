@@ -20,6 +20,7 @@ const RATE_LIMITS: { prefix: string; limit: number; windowMs: number }[] = [
   { prefix: '/api/auth/session', limit: 20, windowMs: 60_000 },
   { prefix: '/api/search-products', limit: 60, windowMs: 60_000 },
   { prefix: '/api/search', limit: 60, windowMs: 60_000 },
+  { prefix: '/api/service-items', limit: 60, windowMs: 60_000 },
   { prefix: '/api/submit', limit: 20, windowMs: 60_000 },
   { prefix: '/api/attach-photo', limit: 20, windowMs: 60_000 },
 ]

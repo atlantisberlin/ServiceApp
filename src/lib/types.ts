@@ -93,3 +93,101 @@ export type ReklamationCapture = {
   fehlerbeschreibung: string
   hinweiseAnKollegen: string
 }
+
+export type RevisionAbholort = 'Coppistr' | 'Steglitz' | 'Versand' | 'Hamburg' | 'TSH'
+export type RevisionStatus = 'Kunde' | 'Mitarbeiter' | 'B2B' | 'Franchise' | 'DNA Clubmitglied'
+export type RevisionShopsystem = 'Filiale Coppistr' | 'Filiale Steglitz' | 'Atlantis Onlineshop' | 'TSH Onlineshop'
+export type GeraeteKategorie = 'atemregler' | 'tauchcomputer' | 'sender' | 'jacket' | 'flaschenTuv' | 'sonstigerArtikel'
+
+export type AtemreglerDetails = {
+  hersteller: string
+  bezeichnung: string
+  reglerBestehtAus: string[]
+  seriennummer1Stufe: string
+  seriennummer2Stufe: string
+  seriennummerOctopus: string
+  finimeterrevision: boolean | null
+  sonstiges: string
+  bemerkung: string
+}
+
+export type GeraetDetails = {
+  hersteller: string
+  modell: string
+  seriennummer: string
+  bemerkung: string
+}
+
+export type FlaschenTuvDetails = {
+  groesseArt: string
+  ventil: string
+  ventilrevision: ('hauptventil' | 'zweitabgang')[]
+  bemerkung: string
+}
+
+export type SonstigerArtikelDetails = {
+  hersteller: string
+  produktbezeichnung: string
+  groesseFarbeSeriennummer: string
+  kaufdatumRechnungsnummer: string
+  fehlerbeschreibung: string
+}
+
+// Revision (Form 15 "Service Werkstatt") — siehe Plan "Formular-
+// Feldentscheidungen". Kaufhistorie-basierte Hersteller/Modell-Vorschläge
+// sind noch nicht gebaut (Phase 1 reicht laut Rückmeldung mit den manuellen
+// Kategorie-Unterformularen als alleinigem Weg, kein Fallback-Sonderfall).
+export type RevisionCapture = {
+  orderId?: string
+  customerName: string
+  customerNumber: string
+  customerEmail: string
+  customerPhone: string
+  customerFromLookup: boolean
+
+  status: RevisionStatus | null
+  shopsystem: RevisionShopsystem | null
+
+  abgabedatum: string
+  termin: string
+  abholort: RevisionAbholort | null
+  versandadresse: 'kundenanschrift' | 'abweichend'
+  lieferadresse: Lieferadresse | null
+
+  kategorien: GeraeteKategorie[]
+  atemregler: AtemreglerDetails
+  tauchcomputer: GeraetDetails
+  sender: GeraetDetails
+  jacket: GeraetDetails
+  flaschenTuv: FlaschenTuvDetails
+  sonstigerArtikel: SonstigerArtikelDetails
+}
+
+export type WerkstattAbholort = 'Coppistr' | 'Steglitz' | 'Versand' | 'Hamburg'
+
+// Werkstatt-Auftrag (Form 9 "Reparaturannahme Neoprenwerkstatt") — die
+// Reparaturpositionen (ehemals hart im Formular hinterlegt) kommen live aus
+// BigQuery über getServiceArticlesBySkuPrefix('INT-079'), siehe Plan.
+export type WerkstattCapture = {
+  orderId?: string
+  customerName: string
+  customerEmail: string
+  customerPhone: string
+  customerFromLookup: boolean
+  isNeuware: boolean
+
+  abgabedatum: string
+  termin: string
+  express: boolean
+  abholort: WerkstattAbholort | null
+  versandadresse: 'kundenanschrift' | 'abweichend'
+  lieferadresse: Lieferadresse | null
+
+  hersteller: string
+  artikelname: string
+  beschreibung: string
+  seriennummer: string
+
+  fehlerbeschreibung: string
+  reparaturpositionen: string[]
+}

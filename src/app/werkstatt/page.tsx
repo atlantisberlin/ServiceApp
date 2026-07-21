@@ -1,10 +1,9 @@
-import ComingSoonScreen from '@/components/ComingSoonScreen'
+import { headers } from 'next/headers'
+import WerkstattWizard from '@/components/werkstatt/WerkstattWizard'
 
-export default function WerkstattPage() {
-  return (
-    <ComingSoonScreen
-      title="Werkstatt-Auftrag"
-      description="Die Erfassung wird gebaut, sobald die Felder des heutigen WordPress-Formulars bestätigt sind."
-    />
-  )
+export default async function WerkstattPage() {
+  const h = await headers()
+  const rawBranch = h.get('x-branch')
+  const branch = rawBranch ? decodeURIComponent(rawBranch) : undefined
+  return <WerkstattWizard branch={branch} />
 }

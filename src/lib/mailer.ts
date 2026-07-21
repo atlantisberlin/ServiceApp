@@ -78,3 +78,64 @@ export async function sendReklamationConfirmation(input: ReklamationMailInput): 
     return { sent: false, error: err instanceof Error ? err.message : String(err) }
   }
 }
+
+export type RevisionMailInput = { to: string; customerName: string; taskGid: string }
+
+export async function sendRevisionConfirmation(input: RevisionMailInput): Promise<MailResult> {
+  const transporter = getTransporter()
+  if (!transporter) return { sent: false, error: 'SMTP nicht konfiguriert' }
+
+  const from = process.env.MAIL_FROM?.trim() || 'Atlantis Service <service@atlantis-berlin.de>'
+  const name = escapeHtmlContent(input.customerName || 'Kunde')
+  const vorgang = escapeHtmlContent(input.taskGid || '—')
+
+  const html = `<body>
+    <p>Hallo ${name},</p>
+    <p>wir haben Ihr Gerät zur Revision/zum Service erhalten und kümmern uns schnellstmöglich darum.</p>
+    <p>Vorgangsnummer: ${vorgang}</p>
+    <p>Viele Grüße<br>Ihr Atlantis-Team</p>
+  </body>`
+
+  try {
+    await transporter.sendMail({
+      from,
+      to: input.to,
+      subject: 'Ihre Revision bei Atlantis wurde empfangen',
+      html,
+    })
+    return { sent: true }
+  } catch (err) {
+    return { sent: false, error: err instanceof Error ? err.message : String(err) }
+  }
+}
+
+export type WerkstattMailInput = { to: string; customerName: string; artikelname: string; taskGid: string }
+
+export async function sendWerkstattConfirmation(input: WerkstattMailInput): Promise<MailResult> {
+  const transporter = getTransporter()
+  if (!transporter) return { sent: false, error: 'SMTP nicht konfiguriert' }
+
+  const from = process.env.MAIL_FROM?.trim() || 'Atlantis Service <service@atlantis-berlin.de>'
+  const name = escapeHtmlContent(input.customerName || 'Kunde')
+  const artikel = escapeHtmlContent(input.artikelname || 'Ihren Artikel')
+  const vorgang = escapeHtmlContent(input.taskGid || '—')
+
+  const html = `<body>
+    <p>Hallo ${name},</p>
+    <p>wir haben Ihren Reparaturauftrag zu <strong>${artikel}</strong> in der Neoprenwerkstatt erhalten und bearbeiten ihn schnellstmöglich.</p>
+    <p>Vorgangsnummer: ${vorgang}</p>
+    <p>Viele Grüße<br>Ihr Atlantis-Team</p>
+  </body>`
+
+  try {
+    await transporter.sendMail({
+      from,
+      to: input.to,
+      subject: 'Ihr Werkstatt-Auftrag bei Atlantis wurde empfangen',
+      html,
+    })
+    return { sent: true }
+  } catch (err) {
+    return { sent: false, error: err instanceof Error ? err.message : String(err) }
+  }
+}
