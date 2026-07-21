@@ -47,3 +47,49 @@ export type OrderItem = {
   existingRetoure?: string | null
   existingGutschrift?: string | null
 }
+
+export type Abholort = 'Coppistr' | 'Steglitz' | 'Online' | 'Hamburg' | 'Attersee' | 'Versand'
+export type OrtDesKaufs = 'Coppi' | 'CBS' | 'Steglitz' | 'Online' | 'Hamburg' | 'sonstiges'
+
+export type Lieferadresse = {
+  vorname: string
+  name: string
+  strasse: string
+  plz: string
+  ort: string
+}
+
+// Reklamation (Form 13 "Reklamationsantrag") — siehe Plan
+// "Formular-Feldentscheidungen" für die Begründung, warum Mitarbeiter/
+// Annahmeort/Servicenummer/Fertig? hier fehlen.
+export type ReklamationCapture = {
+  orderId?: string
+  customerName: string
+  customerNumber: string
+  customerEmail: string
+  customerPhone: string
+  isNeuware: boolean
+  // true, solange die Kundendaten unverändert aus der BigQuery-Suche stammen
+  // (steuert die Read-only+Stift-Darstellung, siehe ReadonlyField.tsx)
+  customerFromLookup: boolean
+
+  abgabedatum: string
+  termin: string
+  abholort: Abholort | null
+  versandadresse: 'kundenanschrift' | 'abweichend'
+  lieferadresse: Lieferadresse | null
+
+  hersteller: string
+  artikelname: string
+  beschreibung: string
+  zubehoer: string
+  seriennummer: string
+
+  kaufdatum: string
+  rechnungsnummer: string
+  ortDesKaufs: OrtDesKaufs | null
+  haendlername: string
+
+  fehlerbeschreibung: string
+  hinweiseAnKollegen: string
+}
