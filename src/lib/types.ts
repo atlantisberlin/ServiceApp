@@ -2,6 +2,14 @@
 // gehalten, bis die Reklamation/Revision/Werkstatt-Formulare feststehen.
 // Reklamations-/Revisions-/Werkstatt-spezifische Typen kommen in Phase 2-4
 // dazu (siehe Plan "Offene Punkte").
+export type DeliveryAddress = {
+  street: string
+  suburb?: string
+  city: string
+  postcode: string
+  country?: string
+}
+
 export type Order = {
   id: string
   orderNumber: string
@@ -21,6 +29,11 @@ export type Order = {
   source?: string
   partnershop?: string
   externOrderId?: string
+  // Telefonnummer/Lieferadresse zum Vorbefüllen der Reklamations-/
+  // Werkstatt-Formulare — Spaltennamen in bigquery.ts noch gegen das echte
+  // Schema zu verifizieren.
+  customerPhone?: string
+  deliveryAddress?: DeliveryAddress
 }
 
 export type OrderItem = {

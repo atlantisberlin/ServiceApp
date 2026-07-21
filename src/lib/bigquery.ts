@@ -110,6 +110,18 @@ type BQOrderRow = {
   partnershop?: string
   extern_orders_id?: string
   packingslip_nr?: string
+  // osCommerce-Standardspalten für Telefon/Lieferadresse — Namen folgen der
+  // Konvention der bereits genutzten Spalten (delivery_firstname/lastname
+  // etc.), aber NICHT gegen das echte BigQuery-Schema verifiziert. Vor dem
+  // ersten Produktiveinsatz gegen `atlos_orders` prüfen (z.B. via
+  // `SELECT column_name FROM atlos.INFORMATION_SCHEMA.COLUMNS WHERE
+  // table_name = 'atlos_orders'`) und bei Abweichung hier anpassen.
+  customers_telephone?: string
+  delivery_street_address?: string
+  delivery_suburb?: string
+  delivery_city?: string
+  delivery_postcode?: string
+  delivery_country?: string
 }
 
 type BQItemRow = {
@@ -186,6 +198,16 @@ function mapOrder(row: BQOrderRow, items: BQItemRow[], source: ShopSource, notIn
     externOrderId: row.extern_orders_id ?? undefined,
     deliveryNoteNumber: row.packingslip_nr ?? undefined,
     notInvoiced: notInvoiced || undefined,
+    customerPhone: row.customers_telephone ?? undefined,
+    deliveryAddress: row.delivery_street_address
+      ? {
+          street: row.delivery_street_address,
+          suburb: row.delivery_suburb ?? undefined,
+          city: row.delivery_city ?? '',
+          postcode: row.delivery_postcode ?? '',
+          country: row.delivery_country ?? undefined,
+        }
+      : undefined,
     items: items.map((item, i) => mapItem(item, i)),
   }
 }
@@ -319,6 +341,12 @@ async function searchOrdersInShop(bq: BigQuery, shop: ShopConfig, query: string)
       o.bs_nr,
       o.extern_orders_id,
       o.partnershop,
+      o.customers_telephone,
+      o.delivery_street_address,
+      o.delivery_suburb,
+      o.delivery_city,
+      o.delivery_postcode,
+      o.delivery_country,
       cust.customers_nr,
       inv.orders_rechnungsdatum,
       inv.invoice_nr,
